@@ -173,8 +173,8 @@ int main(int argc, char **argv)
         Bmat = (double*)malloc((size_t)n*(size_t)n*sizeof(double));
         C = (double*)malloc((size_t)n*(size_t)n*sizeof(double));
 
-        fillArray_full(A, n, seed, 0);
-        fillArray_full(Bmat, n, seed, 1);
+        fillArray(A, n, seed, 0);
+        fillArray(Bmat, n, seed, 1);
     }
 
     // Local blocks
