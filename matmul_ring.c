@@ -5,10 +5,6 @@
 #include <math.h>
 #include <string.h>
 
-/* ============================================================
-   REQUIRED FUNCTIONS (names must not be changed)
-   ============================================================ */
-
 double my_rand(uint64_t *state, double lower, double upper)
 {
     *state ^= *state >> 12;
@@ -27,7 +23,6 @@ unsigned concatenate(unsigned x, unsigned y)
     return x * pow + y;
 }
 
-/* Full matrix initialization (same values as required by assignment) */
 void fillArray(double *M, int n, uint64_t seed, int value)
 {
     for (int i = 0; i < n; i++)
@@ -39,8 +34,6 @@ void fillArray(double *M, int n, uint64_t seed, int value)
                 my_rand(&state, 0.0, 1.0);
         }
 }
-
-/* ============================================================ */
 
 static void printMatrix(const char *name, const double *M, int n)
 {
@@ -105,8 +98,6 @@ int main(int argc, char **argv)
         offset += col_counts[r];
         if (col_counts[r] > max_cols) max_cols = col_counts[r];
     }
-
-    /* ---------------- Local allocations ---------------- */
 
     double *A_loc = (double*)malloc((size_t)local_rows * (size_t)n * sizeof(double));
     double *C_loc = (double*)calloc((size_t)local_rows * (size_t)n, sizeof(double));
@@ -193,10 +184,7 @@ int main(int argc, char **argv)
     long double global_sum = 0.0L;
     MPI_Reduce(&local_sum, &global_sum, 1, MPI_LONG_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
 
-    /* ---------------- Printing matrices when verbose=1 ----------------
-       NOTE: This will be enormous for big n. Use verbose=1 only for small n.
-       We gather full A and C to rank 0, and regenerate full B on rank 0.
-    */
+    /* ---------------- Printing matrices when verbose=1 ----------------*/
 
     if (verbose == 1) {
         int *row_counts = NULL;
@@ -223,13 +211,9 @@ int main(int argc, char **argv)
             }
         }
 
-        MPI_Gatherv(A_loc, local_rows*n, MPI_DOUBLE,
-                    A_full, row_counts, row_displs,
-                    MPI_DOUBLE, 0, MPI_COMM_WORLD);
+        MPI_Gatherv(A_loc, local_rows*n, MPI_DOUBLE,A_full, row_counts, row_displs,MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
-        MPI_Gatherv(C_loc, local_rows*n, MPI_DOUBLE,
-                    C_full, row_counts, row_displs,
-                    MPI_DOUBLE, 0, MPI_COMM_WORLD);
+        MPI_Gatherv(C_loc, local_rows*n, MPI_DOUBLE,C_full, row_counts, row_displs,MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
         if (rank == 0) {
             fillArray(B_full, n, seed, 1);
@@ -245,8 +229,6 @@ int main(int argc, char **argv)
             free(row_displs);
         }
     }
-
-    /* ---------------- Final timing and required output ---------------- */
 
     MPI_Barrier(MPI_COMM_WORLD);
     double t1 = MPI_Wtime();

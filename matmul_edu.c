@@ -5,10 +5,6 @@
 #include <math.h>
 #include <string.h>
 
-/* ============================================================
-   REQUIRED FUNCTIONS (names must not be changed)
-   ============================================================ */
-
 double my_rand(uint64_t *state, double lower, double upper)
 {
     *state ^= *state >> 12;
@@ -27,7 +23,6 @@ unsigned concatenate(unsigned x, unsigned y)
     return x * pow + y;
 }
 
-/* Full matrix initialization (same values as required by assignment) */
 void fillArray(double *M, int n, uint64_t seed, int value)
 {
     for (int i = 0; i < n; i++)
@@ -39,8 +34,6 @@ void fillArray(double *M, int n, uint64_t seed, int value)
                 my_rand(&state, 0.0, 1.0);
         }
 }
-
-/* ============================================================ */
 
 static void printMatrix(const char *name, const double *M, int n)
 {
@@ -61,12 +54,7 @@ int main(int argc, char **argv)
     int rank, size;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &size);
-
-    /* ------------------------------------------------------------
-       DEFAULTS (when no args): n=8000 seed=42 verbose=0
-       NORMAL (when args):      ./matmul n seed verbose
-       ------------------------------------------------------------ */
-
+    
     int n;
     uint64_t seed;
     int verbose;
